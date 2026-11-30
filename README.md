@@ -5,13 +5,14 @@
 ![macOS](https://img.shields.io/badge/platform-macOS-lightgrey)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-**Privacy supervisor ed egress firewall headless per macOS, basato su correlazione di eventi.**
+**Firewall in uscita per macOS: ti avvisa quando un'app usa fotocamera, microfono, schermo o
+posizione e subito dopo si collega a Internet.**
 
-LuLu e Little Snitch ti chiedono *"questa app può connettersi a X?"*. safemaxxing risponde a
-una domanda diversa: **"questa app ha appena acceso la fotocamera e, nei 2 secondi successivi,
-ha aperto un socket verso Internet?"**
+LuLu e Little Snitch ti chiedono se un'app può connettersi a un certo indirizzo. safemaxxing
+si pone un'altra domanda: **questa app ha appena acceso la fotocamera e, nei 2 secondi
+successivi, ha aperto un socket verso Internet?**
 
-Rileva la catena causa → effetto tipica dell'esfiltrazione:
+È la sequenza tipica di un'esfiltrazione, e safemaxxing la segue così:
 
 ```
  [Sensore]  kTCCServiceCamera  pid=4242 com.example.spy      t = 0 ms
@@ -53,12 +54,12 @@ Rileva la catena causa → effetto tipica dell'esfiltrazione:
   (righe `kTCCService*`) e su `com.apple.controlcenter` (categoria `sensor-indicators`).
   Filtra per parole chiave anche `com.apple.locationd*`, `com.apple.coreaudio*` e
   `com.apple.cmio*`.
-  - Classifica Fotocamera, Microfono, Posizione, Screen Capture e qualunque altro servizio
-    TCC.
+  - Riconosce fotocamera, microfono, posizione, cattura dello schermo e qualunque altro
+    servizio TCC.
   - Una richiesta TCC, anche per fotocamera, microfono o schermo, conta come `tcc` (severità
     `medium`): è un controllo dei permessi, e molte app lo fanno all'avvio (Spotify e Claude al
-    login). Fotocamera, microfono e schermo vengono solo dall'uso reale: l'indicatore di
-    Control Center e l'avvio dello stream cmio, 50-400 ms dopo la richiesta.
+    login). Gli eventi di fotocamera, microfono e schermo nascono solo dall'uso reale:
+    l'indicatore di Control Center e l'avvio dello stream cmio, 50-400 ms dopo la richiesta.
   - Attribuisce l'accesso al PID e al bundle id del *client*, non ai daemon broker come
     `tccd`, `coreaudiod` o `sandboxd`.
   - La fonte principale sono le attribuzioni dell'indicatore di privacy di Control Center
@@ -70,10 +71,10 @@ Rileva la catena causa → effetto tipica dell'esfiltrazione:
   - Le richieste ScreenCaptureKit passano da `replayd`: vengono attribuite al client che
     `tccd` indica nell'audit token del soggetto (`REQUEST_MSG`), per esempio Brave che
     condivide una finestra in Meet, non a `replayd`.
-  - Sono scartati anche i controlli `com.apple.private.tcc.manager` che i daemon fanno per
-    conto di altri.
-  - Sono scartati anche i *preflight* di `coreaudiod`, cioè le verifiche fatte quando un'app
-    apre l'audio senza usare il microfono. Solo il `REQUEST_MSG` di `tccd` dice
+  - Scarta i controlli `com.apple.private.tcc.manager` che i daemon fanno per conto di
+    altri.
+  - Scarta i *preflight* di `coreaudiod`, cioè le verifiche fatte quando un'app apre l'audio
+    senza usare il microfono. Solo il `REQUEST_MSG` di `tccd` dice
     `preflight=true`, ma tutte le righe della stessa richiesta hanno lo stesso
     `activityIdentifier`, quindi viene scartata la richiesta intera.
   - Un'attribuzione dell'indicatore che si spegne e si riaccende entro 2 s conta come un solo
@@ -104,7 +105,8 @@ Rileva la catena causa → effetto tipica dell'esfiltrazione:
     polling); `--throughput` segnala un flusso già aperto quando il suo traffico in uscita
     sale di colpo rispetto alla sua media.
 - **Correlazione**: buffer circolari in memoria per eventi e connessioni.
-  - Fa il match per PID o per bundle id, inclusi gli helper (es. `com.google.Chrome.helper`).
+  - Abbina eventi e connessioni per PID o per bundle id, inclusi gli helper (es.
+    `com.google.Chrome.helper`).
   - La finestra è configurabile e tollera clock skew e righe di log arrivate in ritardo.
     Con `--decay-window-ms` una connessione oltre la finestra, ma entro quella di decadimento,
     viene ancora correlata, un livello di severità più in basso.
@@ -127,15 +129,16 @@ Rileva la catena causa → effetto tipica dell'esfiltrazione:
   - **Riga di stato** in alto: dice a parole se serve il tuo intervento. `● Watching` quando
     non c'è niente di aperto, `▲ N alerts to review` quando ci sono alert `high` o `critical`
     non ancora bloccati né sospesi, `■ Paranoia Mode` o `■ Stopped`. Non dice mai "sei al
-    sicuro": safemaxxing osserva e può bloccare, non garantisce.
+    sicuro", perché safemaxxing osserva e può bloccare, ma non dà garanzie.
   - **Alerts**: il feed, con badge di severità (`CRITICAL`, `HIGH`, `MEDIUM`, `LOW`), chip
     dei sensori (`CAM`, `MIC`, `LOC`, `SCR`, `TCC`) e badge di mitigazione (`BLK`, `STOP`).
-    Si filtra con `/`. Vuoto, spiega cosa farebbe comparire un alert.
+    Si filtra con `/`. Quando è vuoto spiega cosa farebbe comparire un alert.
   - **Paranoia Mode**: stato della modalità, lease, concessioni e connessioni negate, e il
     pulsante per entrare o uscire.
   - **Protection**: stato di pf e dell'anchor, indirizzi bloccati, latenza del polling dei
-    socket, cattura pktap e cache DNS. Rilegge pf ogni 5 s e dice a che ora l'ha fatto. pf spento senza blocchi è lo
-    stato normale; diventa rosso solo se ci sono blocchi che non vengono applicati.
+    socket, cattura pktap e cache DNS. Rilegge pf ogni 5 s e mostra l'ora dell'ultima
+    lettura. pf spento senza blocchi è normale: il pannello diventa rosso solo quando ci sono
+    blocchi che non vengono applicati.
   - **Details**: pid, bundle id, percorso, firma del codice (`codesign`), destinazione,
     sensori ed eventi recenti della selezione.
   - **Timeline** al millisecondo di un alert (`Invio` o `spazio`): ogni evento sensore
@@ -375,8 +378,8 @@ indicato solo da bundle id non viene segnalato: vedi [Limiti noti](#limiti-noti)
   alto rischio o se un database non si legge, quindi senza root è sempre WARN;
 - se `menubar` può partire, cioè se rumps è installato (mai FAIL, solo WARN).
 
-Senza root, i tre controlli su pf e lo snapshot dei socket risultano "needs root", e quello
-di pktap dice "needs root".
+Senza root, i tre controlli su pf, lo snapshot dei socket e il controllo di pktap risultano
+"needs root".
 
 `sudo uv run safemaxxing sample --seconds 5 --out sample.jsonl` cattura log reali. Per ogni
 sottosistema mostra:
@@ -520,8 +523,8 @@ sudo uv run safemaxxing tui                   # poi P per entrare, P e conferma 
 ```
 
 - **Fail-open.** Un watchdog launchd di root, che esegue solo `/bin/sh` e `/sbin/pfctl`,
-  ripristina le regole normali (tabella di blocco inclusa) se safemaxxing smette di battere
-  il cuore per 5 s. Un crash non ti lascia offline, ma neanche protetto. Un riavvio esce
+  ripristina le regole normali (tabella di blocco inclusa) se per 5 s non riceve
+  l'heartbeat di safemaxxing. Un crash non ti lascia offline, ma neanche protetto. Un riavvio esce
   sempre dalla Paranoia Mode.
 - **Profili.** `--paranoia-profile standard` (default) o `max`: vedi
   [Opzioni](#opzioni-di-tui-e-watch).
@@ -673,7 +676,7 @@ testabile anche su Linux (la CI gira su macOS).
     microfono di Brave, 188 ms prima del primo pacchetto UDP verso 74.125.250.248:3478, vedi
     [TESTLOG.md](TESTLOG.md).
   - Su una rete che blocca l'UDP, Meet ripiega su TCP dentro una connessione già aperta, e
-    nessuna delle due sorgenti lo vede. È stato osservato su una rete, senza conferma.
+    nessuna delle due sorgenti lo vede. È successo su una rete, ma non è ancora confermato.
   - I flussi pktap prendono il nome host dalla stessa cache del reverse DNS: il primo alert
     verso un IP nuovo mostra l'IP, come per la tabella dei socket.
   - Gli eventi sensore di Brave restano visibili e attribuiti correttamente (verificato il
