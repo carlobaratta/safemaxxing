@@ -1,9 +1,9 @@
 # Packaging & release
 
-Builds a standalone, signed, notarized `safemaxxing` for macOS (one build per architecture)
-and ships it via a GitHub release and a Homebrew tap.
+How a standalone, signed and notarized `safemaxxing` is built for macOS (one build per
+architecture) and shipped through a GitHub release and a Homebrew tap.
 
-## Pieces
+## Files
 
 | File | Role |
 | --- | --- |
@@ -12,7 +12,7 @@ and ships it via a GitHub release and a Homebrew tap.
 | `entitlements.plist` | Hardened-runtime entitlements needed to notarize a Python build; library validation and DYLD variables stay enforced (see the file). |
 | `build_release.sh` | Build → codesign → tarball → signed `.pkg`. |
 | `../.github/workflows/release.yml` | Test matrix, keychain import, build, notarize, staple, publish. |
-| `../Formula/safemaxxing.rb` | Homebrew formula (lives in the tap repo); installs the release tarball for non-root use; no `brew services` block (a root daemon must not run from the user-writable prefix — use the `.pkg`). |
+| `../Formula/safemaxxing.rb` | Homebrew formula (lives in the tap repo). Installs the release tarball for non-root use, with no `brew services` block: a root daemon must not run from the user-writable prefix, which is what the `.pkg` is for. |
 
 ## Build locally (unsigned)
 
@@ -66,12 +66,12 @@ naming the missing ones.
 | `MACOS_INSTALLER_IDENTITY` | `Developer ID Installer: Name (TEAMID)`. |
 | `AC_API_KEY_ID`, `AC_API_ISSUER_ID`, `AC_API_PRIVATE_KEY` | App Store Connect API key for `notarytool`. |
 
-## Verified vs. not
+## What has been verified
 
 - **Verified on macOS 27 (arm64):** the PyInstaller spec builds and the frozen binary runs
-  (`version`, `--help`, `doctor` — psutil and the bundled `.tcss` load); `build_release.sh`
-  builds and tars end to end unsigned; `entitlements.plist` passes `plutil -lint`;
-  `release.yml` is valid YAML; `safemaxxing.rb` passes `ruby -c`.
+  (`version`, `--help` and `doctor` work, so psutil and the bundled `.tcss` load);
+  `build_release.sh` builds and tars end to end unsigned; `entitlements.plist` passes
+  `plutil -lint`; `release.yml` is valid YAML; `safemaxxing.rb` passes `ruby -c`.
 - **Not verified here (needs a Developer ID and Apple credentials):** code signing,
   `.pkg` creation, notarization and stapling, and the end-to-end Actions run. These follow
   Apple's documented flow but should be dry-run on a real signing setup before the first tag.
