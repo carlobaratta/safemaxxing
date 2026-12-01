@@ -107,7 +107,8 @@ def test_a_source_checkout_is_refused(tmp_path: Path) -> None:
 
 def test_a_file_owned_by_another_user_is_refused(tmp_path: Path) -> None:
     exe = make_bundle(tmp_path)
-    problem = unsafe_reason(exe, frozen=True, owners=frozenset({0}), top=tmp_path)
+    # Only a uid other than ours may own the bundle, so the test holds when it runs as root too.
+    problem = unsafe_reason(exe, frozen=True, owners=frozenset({os.getuid() + 1}), top=tmp_path)
     assert f"uid {os.getuid()}" in problem
 
 
