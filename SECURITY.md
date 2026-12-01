@@ -28,10 +28,10 @@ sound kernel and a trusted root, and it reasons only about what macOS already re
 What it defends against:
 
 - a local app or malware that uses a sensor and then exfiltrates over a *new* socket or an
-  unconnected UDP flow — it surfaces the sensor → egress correlation and lets you block the
+  unconnected UDP flow: safemaxxing shows the sensor → egress sequence and lets you block the
   destination (pf) or stop the process (SIGSTOP / SIGKILL);
-- after the fact, keeping a record of which process reached which address, and which sensor
-  access preceded it;
+- losing track of what happened: it keeps a record of which process reached which address, and
+  which sensor access came first;
 - with Paranoia Mode on, an app that is not in use (no sensor, not frontmost, no manual lease)
   reaching the network at all, and a leased app whose running code fails verification
   (`csops`, entitlements, the Team ID pinned for it).
@@ -39,7 +39,7 @@ What it defends against:
 Explicit non-goals (out of scope by design):
 
 - a kernel rootkit, a compromised kernel, or anything that subverts the unified log, the socket
-  table or pktap themselves — safemaxxing trusts those sources;
+  table or pktap themselves: safemaxxing trusts those sources;
 - a compromise of pf itself, or another root process rewriting the anchor or the block table;
 - a malicious or already-compromised root user: safemaxxing runs as root and offers no defence
   against code that is already root;
@@ -124,9 +124,10 @@ changes nothing beyond the actions in the table.
 after a restart pf is back to its boot state and the table is gone. With it, a root launchd job
 reapplies the saved list at boot and enables pf (`pfctl -E`) when the list is not empty.
 
-The boot job runs `/bin/sh`, `/sbin/pfctl` and base system tools (`grep`, `sleep`, `rm`,
-`mv`) only. It never runs safemaxxing itself, which usually lives in a user-writable virtualenv: a root job pointing there would let any process
-running as that user execute code as root. The only input the job reads is the root-owned list.
+The boot job runs only `/bin/sh`, `/sbin/pfctl` and base system tools (`grep`, `sleep`, `rm`,
+`mv`). It never runs safemaxxing itself, which usually lives in a user-writable virtualenv: a
+root job pointing there would let any process running as that user execute code as root. The
+only input the job reads is the root-owned list.
 
 The `watch` daemon is different: it has to run safemaxxing itself as root. `daemon install`
 therefore refuses unless it runs from the frozen binary, and every file of that bundle and
@@ -179,8 +180,8 @@ already evaluates through `anchor "com.apple/*"`.
 ## Running as root, pktap and SIGSTOP
 
 **Root.** Reading other users' sockets, driving pfctl and signalling foreign processes all need
-root, so safemaxxing runs under `sudo`. Every parser therefore runs as root over untrusted
-input — crafted log lines, socket tables, a running app's `Info.plist` — so those paths read
+root, so safemaxxing runs under `sudo`. That means every parser runs as root over untrusted
+input (crafted log lines, socket tables, a running app's `Info.plist`), so those paths read
 bounded amounts, never evaluate their input, and treat each field as hostile. Run it from a
 root-owned location: a root process launched from a user-writable virtualenv would let any code
 running as that user execute as root (the boot job and the watchdog avoid this by running only
@@ -199,19 +200,20 @@ runtime (no `disable-library-validation`, no `allow-dyld-environment-variables`)
 process cannot load its own dylib into it and borrow its root or its Full Disk Access grant.
 
 **pktap.** `tcpdump -k` on a pktap interface is a system-wide packet capture: it exposes
-per-packet process metadata for every process, not only the one under suspicion. It is
-read-only — safemaxxing observes, it never injects — but it is privileged visibility, so the
-capture is scoped to outbound packets and the data never leaves the machine.
+per-packet process metadata for every process, not only the one under suspicion. safemaxxing
+only reads from it and never injects packets, but that is still a privileged view, so the
+capture is limited to outbound packets and the data never leaves the machine.
 
-**SIGSTOP on GUI processes.** `SIGSTOP` cannot be caught or ignored, which is what makes it a
-reliable freeze — but stopping an AppKit process that holds a WindowServer resource can wedge
-its windows or briefly stall the UI until `SIGCONT` (TUI `r` / `thaw`). `SIGKILL` on a stopped
+**SIGSTOP on GUI processes.** `SIGSTOP` cannot be caught or ignored, which makes it a reliable
+freeze. Stopping an AppKit process that holds a WindowServer resource, though, can wedge its
+windows or briefly stall the UI until `SIGCONT` (TUI `r` / `thaw`). `SIGKILL` on a stopped
 GUI app can leave orphaned windows that clear on relaunch. Prefer freeze-then-inspect over kill,
 and rehearse the automatic responses on a spare machine first.
 
 ## Hardening
 
-What keeps a bug, a hostile local user or a malformed input from turning root into a weapon:
+How safemaxxing keeps a bug, a hostile local user or a malformed input from abusing its root
+access:
 
 - **No shell.** Every external program (`pfctl`, `launchctl`, `tcpdump`, `log`, `codesign`,
   `lsof`, `pbcopy`, `osascript`) runs from an argument list by absolute path, never through a
@@ -221,9 +223,10 @@ What keeps a bug, a hostile local user or a malformed input from turning root in
   sees the password.
 - **pf stays in its anchor.** `run_command` refuses any `pfctl` call unless it reads pf's state,
   takes or releases a reference (`-E`, `-X <token>`), kills the states between two validated
-  addresses (`-k A -k B`), or is scoped with `-a` to `com.apple/safemaxxing` or one of its sub-anchors.
-  `pfctl -d` is refused outright. A ruleset is checked with `pfctl -n` before it is loaded, and
-  anchors are replaced as a whole, so a syntax error leaves the previous rules in place.
+  addresses (`-k A -k B`), or is scoped with `-a` to `com.apple/safemaxxing` or one of its
+  sub-anchors. `pfctl -d` is refused outright. A ruleset is checked with `pfctl -n` before it
+  is loaded, and anchors are replaced as a whole, so a syntax error leaves the previous rules in
+  place.
 - **Validated input.** An IP address is parsed with `ipaddress`; text longer than 64
   characters, a zone id (`%`), loopback, unspecified, multicast, link-local and reserved
   addresses are refused, and an IPv4-mapped IPv6 address becomes the IPv4 address. The saved

@@ -7,10 +7,10 @@ side from the socket table and, for connection-less UDP, from per-packet metadat
 correlation engine links them and raises an alert that the TUI, the menu bar, the headless
 `watch` command or the automatic responses act on.
 
-The core is pure and OS-agnostic; everything that touches macOS is reached through an injected
-seam, so the whole pipeline is driven by fixtures in the unit tests and by real subprocesses on
-a Mac. The unit tests need nothing from macOS and run on Linux too; CI runs them on macOS
-runners (arm64 and Intel).
+The core is pure and OS-agnostic. Everything that touches macOS comes in as an injected
+dependency, so the unit tests drive the whole pipeline with fixtures and a Mac drives it with
+real subprocesses. The unit tests need nothing from macOS and run on Linux too; CI runs them on
+macOS runners (arm64 and Intel).
 
 ## Modules
 
@@ -42,8 +42,8 @@ runners (arm64 and Intel).
 
 Google Meet in Brave sends its media over UDP that is never `connect()`-ed, so the socket table
 shows no peer and only pktap sees where it goes. The sensor access is logged first; the media
-flow follows within the correlation window (default 2000 ms; observed deltas are tens to a few
-hundred milliseconds — the timings below are illustrative).
+flow follows within the correlation window (default 2000 ms). Observed gaps range from tens to
+a few hundred milliseconds; the timings below are only an example.
 
 ```mermaid
 sequenceDiagram
@@ -74,16 +74,16 @@ fakes, so the same engine and supervisor run unchanged on any runner, Linux incl
 
 ```mermaid
 flowchart TB
-    subgraph core["Core — pure, OS-agnostic"]
+    subgraph core["Core (pure, OS-agnostic)"]
         sup["Supervisor.stream()"]
         eng["CorrelationEngine (clock, window)"]
     end
-    subgraph sources["Observation sources — injected seams"]
+    subgraph sources["Observation sources (injected)"]
         sl["SensorListener (command, process_lookup)"]
         nm["NetworkMonitor (snapshot)"]
         pk["PktapCapture (command, tracker)"]
     end
-    subgraph actions["Actions — injected seams"]
+    subgraph actions["Actions (injected)"]
         pf["PfFirewall (runner)"]
         pc["ProcessController (kill)"]
     end
@@ -122,10 +122,10 @@ flowchart TB
 
 ## Severity escalation
 
-An alert's severity starts from the base level of the sensor behind it — medium for `tcc`, high
-for camera, microphone, screen capture or location — and rises one step, up to critical, when a
-second distinct sensor is attributed to the same connection. Each further sensor re-emits the
-same alert (same id) at the new, higher level, capped at critical.
+An alert starts at the base severity of the sensor behind it: medium for `tcc`, high for
+camera, microphone, screen capture or location. It rises one step, up to critical, when a second
+distinct sensor is attributed to the same connection. Each further sensor re-emits the same
+alert (same id) at the new level, never above critical.
 
 `tcc` is any TCC *request*, whatever the service: a request for the camera is a permission
 check, not use, and apps send them while they start (Spotify and Claude at login). Camera,
@@ -137,18 +137,18 @@ microphone and screen come only from use: the Control Center indicator and cmio'
 stateDiagram-v2
     [*] --> buffered: sensor event ingested
     buffered --> [*]: no egress within the window
-    buffered --> medium: egress correlated — single<br/>generic-TCC access
-    buffered --> high: egress correlated — single camera /<br/>microphone / screen / location access
+    buffered --> medium: egress correlated after one<br/>generic TCC request
+    buffered --> high: egress correlated after one camera,<br/>microphone, screen or location access
     medium --> high: the indicator or a stream start<br/>shows use (tcc folded in)
     high --> critical: another distinct sensor<br/>matches the same connection
     critical --> critical: further sensors (capped at critical)
 ```
 
 One exception lowers the start: when every sensor match behind a new alert is *late* (it only
-fits the adaptive, decayed window), the alert starts one step lower, floored at low, so a
-delayed upload still alerts, quietly.
+fits the adaptive, decayed window), the alert starts one step lower, but never below low, so a
+delayed upload still raises an alert, just a quieter one.
 
-## The menu bar: two threads, one model
+## The menu bar's two threads
 
 rumps owns the main thread (AppKit's run loop), so the supervisor runs on a background asyncio
 loop. `pump_updates` folds every update into a `MenuModel`; a one-second rumps timer reads a
@@ -222,5 +222,5 @@ user-writable prefix and has no root service for that reason. See
 The `CorrelationEngine` takes a `clock` and holds only immutable `Event` / `NetworkConnection`
 values, so a test drives it to the millisecond with a fixed clock and hand-built inputs. The
 sources normalise their platform-specific input into those same values before the engine sees
-them, which is why the engine never imports `psutil`, `subprocess` or anything macOS-specific —
+them. That is why the engine never imports `psutil`, `subprocess` or anything macOS-specific,
 and why the heuristics can be tested without a Mac.

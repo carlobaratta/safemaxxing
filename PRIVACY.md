@@ -104,7 +104,8 @@ safemaxxing runs as root and changes the packet filter. Read [SECURITY.md](SECUR
   (WindowServer, loginwindow, coreaudiod) can freeze the desktop or log you out, so the TUI and
   the CLI ask first, and automatic responses never stop one.
 - **Alerts are a heuristic**: a sensor event followed by a connection within a time window. A
-  benign app can match; a careful one can avoid matching. It is a supervisor, not a guarantee.
+  harmless app can match, and a careful one can avoid matching, so treat an alert as something
+  to check, not as proof.
 - **Use it on Macs you own or administer.** Recording which apps another person uses and where
   they connect can require their consent under the law where you are (in the EU, the GDPR and
   ePrivacy rules).

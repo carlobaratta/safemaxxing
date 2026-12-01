@@ -48,8 +48,9 @@ saved there stays local. Before a TESTLOG.md entry quotes a raw capture, replace
 name and account name the same way.
 
 The script reads only three variables: `SAFEMAXXING_LIVE_IP`, `SAMPLE_S` (default 15) and
-`PF_DISABLED_TEST=1`. The other live variables do not reach it through sudo. `PF_DISABLED_TEST=1` runs
-`pfctl -d` first and checks that `block` re-enables pf, which leaves pf enabled afterwards.
+`PF_DISABLED_TEST`; the other live variables do not reach it through sudo. With
+`PF_DISABLED_TEST=1` it runs `pfctl -d` first and checks that `block` re-enables pf, so pf is
+left enabled afterwards.
 
 ## Branches
 

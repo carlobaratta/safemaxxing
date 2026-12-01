@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>safemaxxing: firewall in uscita per chi usa un Mac</title>
-<meta name="description" content="Vede quando un'app accende fotocamera, microfono o schermo e subito dopo si connette a Internet, poi blocca l'indirizzo in pf con un tasto. Open source, per macOS.">
+<title>safemaxxing, il firewall in uscita per macOS</title>
+<meta name="description" content="Ti avvisa quando un'app accende fotocamera, microfono o schermo e subito dopo si collega a Internet. Con un tasto blocchi l'indirizzo in pf. Open source, per macOS.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="safemaxxing: firewall in uscita per chi usa un Mac">
-<meta property="og:description" content="Vede quando un'app accende fotocamera, microfono o schermo e subito dopo si connette a Internet.">
+<meta property="og:title" content="safemaxxing, il firewall in uscita per macOS">
+<meta property="og:description" content="Ti avvisa quando un'app accende fotocamera, microfono o schermo e subito dopo si collega a Internet.">
 <meta property="og:image" content="share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -242,8 +242,8 @@
           <div class="wrap grid">
             <div class="menu-col span-3">
               <p class="t-label">Rileva</p>
-              <a href="#dashboard">Dashboard<span>Gli alert con chi li causa</span></a>
-              <a href="#come-funziona">Come funziona<span>Sensore, socket, correlazione</span></a>
+              <a href="#dashboard">Dashboard<span>Gli alert e l'app che li causa</span></a>
+              <a href="#come-funziona">Come funziona<span>Dal sensore all'alert</span></a>
             </div>
             <div class="menu-col span-3">
               <p class="t-label">Rispondi</p>
@@ -260,7 +260,7 @@
                 </div></div>
               </div>
               <span class="t-card">Nuovo in 0.2.1</span>
-              <span class="t-small muted">Paranoia Mode, con un tasto</span>
+              <span class="t-small muted">Paranoia Mode, si attiva con P</span>
             </a>
           </div>
         </div>
@@ -283,7 +283,7 @@
     <div class="wrap"><div class="hero-text grid hero__grid">
       <div class="hero__text span-5">
         <h1 id="hero-h">Il firewall per Mac che sa chi usa la fotocamera</h1>
-        <p class="hero__lead">Se un'app accende fotocamera, microfono o schermo e nei 2 secondi dopo apre una connessione verso Internet, safemaxxing te lo mostra. Un tasto blocca l'indirizzo.</p>
+        <p class="hero__lead">Se un'app accende fotocamera, microfono o schermo e nei 2 secondi successivi si collega a Internet, safemaxxing te lo fa vedere. Per bloccare l'indirizzo basta un tasto.</p>
         <div class="btn-row">
           <a class="btn btn--primary" href="#installa">Installa safemaxxing<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
           <a class="btn btn--secondary" href="#come-funziona">Guarda come funziona</a>
@@ -292,7 +292,7 @@
       </div>
       <div class="hero__art span-6 start-7" data-fx="fluted-glass" data-fx-seed="31" data-fx-params='{"speed":0,"calmX":0.3,"calmY":0.8}'>
         <div class="ly-piece ly-piece--main">
-          <div class="ui tui" role="img" aria-label="La dashboard di safemaxxing con tre alert da guardare, e un alert chiuso bloccando l'indirizzo">
+          <div class="ui tui" role="img" aria-label="La dashboard di safemaxxing con tre alert da controllare e uno già chiuso bloccando l'indirizzo">
             <div class="tui__bar"><span class="tui__dots"><i></i><i></i><i></i></span><span>sudo safemaxxing tui</span></div>
             <div class="tui__posture"><span class="tui__brand">safemaxxing</span><span class="tui__verdict">▲ 3 alerts to review</span><span class="tui__quiet">select one: b blocks the address</span></div>
             <div class="tui__pane is-focus" id="hero-feed"><span class="tui__title">Alerts</span>
@@ -325,10 +325,10 @@
   <section class="section" id="dashboard" aria-labelledby="dashboard-h">
     <div class="wrap">
       <div class="grid">
-        <h2 class="span-5" id="dashboard-h">Ogni alert, con l'app macOS che lo ha causato</h2>
+        <h2 class="span-5" id="dashboard-h">Per ogni alert, l'app che lo ha fatto scattare</h2>
         <div class="span-6 start-7 stack-4">
-          <p class="t-lead">A sinistra gli alert, il più grave in alto. Selezionane uno: a destra vedi l'app, la sua firma, l'indirizzo remoto e il sensore acceso prima.</p>
-          <p><a class="link" href="#azioni">Le azioni su un alert</a></p>
+          <p class="t-lead">A sinistra trovi gli alert, con i più gravi in cima. Quando ne selezioni uno, a destra compaiono l'app, la sua firma, l'indirizzo remoto e il sensore che si era acceso prima.</p>
+          <p><a class="link" href="#azioni">Cosa puoi fare su un alert</a></p>
         </div>
       </div>
       <div class="ui app fill" role="img" aria-label="La dashboard: la lista degli alert a sinistra e, a destra, i dettagli dell'alert 12 di com.example.spy, che ha usato la fotocamera e poi si è connessa a 203.0.113.9" data-ui-pause-host>
@@ -407,11 +407,11 @@
   <section class="section" id="come-funziona" style="--h: 2; --hm: 2" data-moment="pinned-chapters" aria-labelledby="come-h">
     <div class="wrap mo-pc__grid">
       <div class="mo-pc__text">
-        <h2 id="come-h">Come nasce un alert, in 3 passi</h2>
+        <h2 id="come-h">Come nasce un alert</h2>
         <ol class="mo-pc__steps">
           <li class="mo-pc__step">
             <h3>Legge i sensori dai log di macOS</h3>
-            <p>Segue TCC e l'indicatore di Control Center. Un accesso alla fotocamera va all'app che lo chiede, non a tccd o coreaudiod.</p>
+            <p>Segue TCC e l'indicatore di Control Center, e attribuisce l'accesso alla fotocamera all'app che lo ha chiesto, non a tccd o a coreaudiod.</p>
             <figure class="mo-pc__visual mo-pc__visual--lit">
               <div class="ui tui" role="img" aria-label="Le righe di log di TCC e di Control Center che segnano la fotocamera accesa da com.example.spy">
                 <div class="tui__bar"><span class="tui__dots"><i></i><i></i><i></i></span><span>log stream · TCC</span></div>
@@ -430,8 +430,8 @@
             </figure>
           </li>
           <li class="mo-pc__step">
-            <h3>Vede ogni connessione in uscita, ogni 200 ms</h3>
-            <p>Legge la tabella dei socket ogni 200 ms; con --udp-flows anche l'UDP, via pktap. Un helper conta per l'app che lo ha lanciato.</p>
+            <h3>Guarda le connessioni in uscita</h3>
+            <p>Legge la tabella dei socket ogni 200 ms e, con --udp-flows, anche il traffico UDP via pktap. Se la connessione parte da un helper, la conta per l'app che lo ha lanciato.</p>
             <figure class="mo-pc__visual mo-pc__visual--lit">
               <div class="ui tui" role="img" aria-label="Le connessioni in uscita, con quella di com.example.spy verso 203.0.113.9 in evidenza">
                 <div class="tui__bar"><span class="tui__dots"><i></i><i></i><i></i></span><span>sockets · every 200 ms</span></div>
@@ -449,8 +449,8 @@
             </figure>
           </li>
           <li class="mo-pc__step">
-            <h3>Lega le due cose in 2 secondi</h3>
-            <p>Stesso pid o stesso bundle dentro la finestra: nasce un alert. Alto per fotocamera e microfono, critico se i sensori sono più d'uno.</p>
+            <h3>Collega i due eventi entro 2 secondi</h3>
+            <p>Se sensore e connessione hanno lo stesso pid o lo stesso bundle id e cadono nella finestra, nasce un alert: alto per fotocamera e microfono, critico se i sensori sono più di uno.</p>
             <figure class="mo-pc__visual mo-pc__visual--lit">
               <div class="ui tui" role="img" aria-label="L'alert 12: com.example.spy ha usato la fotocamera e si è connessa dopo 87 ms, con i tasti b, s e k">
                 <div class="tui__bar"><span class="tui__dots"><i></i><i></i><i></i></span><span>alert</span></div>
@@ -477,19 +477,19 @@
     <div class="wrap">
       <div class="group">
         <div class="section-head">
-          <h2 id="azioni-h">Il firewall dopo l'alert: <span class="muted">blocchi, stato e permessi.</span></h2>
+          <h2 id="azioni-h">Dopo l'alert <span class="muted">decidi tu cosa bloccare.</span></h2>
         </div>
         <div class="grid">
           <article class="card card--row span-6 m-nolift">
             <h3>Risponde con un tasto</h3>
-            <p>b blocca l'indirizzo in pf, s ferma l'app, k la termina. Solo k chiede conferma.</p>
+            <p>b blocca l'indirizzo in pf, s sospende l'app, k la termina. Solo k ti chiede conferma.</p>
             <div class="panel panel--flush" data-ui-loop>
               <div class="dg" data-diagram='{"layout":"lanes","alt":"Un alert diventa una di tre risposte: blocco in pf, pausa con SIGSTOP o chiusura con SIGKILL.","curve":"curve","ground":"none","input":{"label":"Alert #12","icon":"ui:shield-alert","meta":"high","kindCompact":"pill"},"core":{"label":"safemaxxing","icon":"ui:shield"},"lanes":[{"label":"Blocca","icon":"ui:shield-ban","meta":"b · pf","done":true,"kindCompact":"pill"},{"label":"Sospendi","icon":"ui:pause","meta":"s · SIGSTOP","done":true,"kindCompact":"pill"},{"label":"Termina","icon":"ui:x","meta":"k · SIGKILL","done":true,"kindCompact":"pill"}]}'></div>
             </div>
           </article>
           <article class="card card--row span-6 m-nolift">
-            <h3>Mostra cosa protegge davvero</h3>
-            <p>Dice se pf è acceso, se l'anchor è caricato e quanti indirizzi sono bloccati.</p>
+            <h3>Ti dice cosa sta bloccando</h3>
+            <p>Mostra se pf è acceso, se l'anchor è caricato e quanti indirizzi sono bloccati.</p>
             <div class="panel panel--flush" data-fx="silk-folds" data-fx-seed="12" data-fx-params='{"speed":0,"calmY":0.95}'>
               <div class="stage stage--fade-br"><div class="at-corner to-edge" style="--ax:32px;--ay:32px;width:640px">
                 <div class="ui tui" role="img" aria-label="Il pannello Protection: pf acceso, anchor caricato, tre indirizzi bloccati, cattura pktap attiva">
@@ -518,7 +518,7 @@
       <div class="grid">
         <article class="card card--row span-6 m-nolift">
           <h3>Ricarica i blocchi all'avvio</h3>
-          <p>boot install salva i blocchi e un job launchd li rimette in pf a ogni avvio.</p>
+          <p>Con boot install i blocchi vengono salvati, e a ogni avvio un job launchd li rimette in pf.</p>
           <div class="panel panel--flush" data-fx="silk-folds" data-fx-seed="13" data-fx-params='{"speed":0,"calmY":0.95}'>
             <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:480px;--ax:max(24px, 50% - 240px);--ay:40px;--ay-sm:16px">
               <div class="ui tui" role="img" aria-label="Il terminale: boot install salva due indirizzi e pfctl li mostra nella tabella di blocco">
@@ -539,7 +539,7 @@
         </article>
         <article class="card card--row span-6 m-nolift">
           <h3>Controlla chi ha già il permesso</h3>
-          <p>Legge in sola lettura i database TCC e segnala chi tiene la fotocamera da fuori /Applications.</p>
+          <p>Legge i database TCC senza modificarli e segnala, per esempio, un'app fuori da /Applications con il permesso per la fotocamera.</p>
           <div class="panel panel--flush" data-fx="silk-folds" data-fx-seed="14" data-fx-params='{"speed":0,"calmY":0.95}'>
             <div class="stage stage--fade-br"><div class="at-right to-edge" style="--ax:32px;--ay:40px;--w:520px">
               <div class="ui tui" role="img" aria-label="La tabella dei permessi TCC: due app normali e una con il permesso fotocamera fuori da /Applications">
@@ -566,12 +566,12 @@
     <div class="wrap">
       <div class="grid">
         <div class="span-5 stack-5">
-          <h2 id="paranoia-h">Paranoia Mode: il firewall chiude tutto, tranne le app in uso</h2>
-          <p class="t-lead">Premi P e l'uscita diventa default-deny. Passano DHCP, mDNS, l'ora da time.apple.com, le notifiche Apple e il DNS, filtrato da un sinkhole locale. Il resto solo alle app che usano un sensore, sono in primo piano o hai autorizzato con g.</p>
+          <h2 id="paranoia-h">Paranoia Mode: si chiude tutto, tranne le app che stai usando</h2>
+          <p class="t-lead">Premi P e il traffico in uscita passa a default-deny. Restano aperti DHCP, mDNS, l'ora da time.apple.com, le notifiche Apple e il DNS, che passa da un sinkhole locale. Tutto il resto può uscire solo dalle app che usano un sensore, che sono in primo piano o che hai autorizzato con g.</p>
           <ul class="stack-2">
-            <li>Prima di ogni concessione verifica firma e Team ID.</li>
-            <li>I resolver DNS cifrati pubblici non passano mai.</li>
-            <li>Un riavvio esce sempre dalla Paranoia Mode.</li>
+            <li>Prima di lasciar passare un'app ne controlla firma e Team ID.</li>
+            <li>I resolver DNS cifrati pubblici restano sempre bloccati.</li>
+            <li>Dopo un riavvio la Paranoia Mode è sempre spenta.</li>
           </ul>
           <p><a class="link" href="#domande">Cosa non copre</a></p>
         </div>
@@ -603,9 +603,9 @@
         </div>
       </div>
       <div class="grid figures" data-moment="counter-rolls">
-        <div class="span-3"><p class="t-stat">5 s</p><p class="t-small muted">senza battito, e il watchdog riapre la rete</p></div>
-        <div class="span-3"><p class="t-stat">30 s</p><p class="t-small muted">di grazia quando il sensore si spegne</p></div>
-        <div class="span-3"><p class="t-stat">15 s</p><p class="t-small muted">di accesso all'app in primo piano</p></div>
+        <div class="span-3"><p class="t-stat">5 s</p><p class="t-small muted">senza segnali, poi il watchdog riapre la rete</p></div>
+        <div class="span-3"><p class="t-stat">30 s</p><p class="t-small muted">di margine dopo che il sensore si spegne</p></div>
+        <div class="span-3"><p class="t-stat">15 s</p><p class="t-small muted">di margine dopo che lasci l'app in primo piano</p></div>
       </div>
     </div>
   </section>
@@ -619,7 +619,7 @@
         <article class="card card--row span-4 m-nolift">
           <span class="step-num">1</span>
           <h3>Clona il repository</h3>
-          <p>Serve macOS con Python 3.12 o più e uv. Il codice è su GitHub.</p>
+          <p>Ti servono macOS, Python 3.12 o successivo e uv. Il codice è su GitHub.</p>
           <div class="panel panel--flush">
             <div class="stage stage--fade-b"><div class="at-rise fit to-edge" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:32px;--ay-sm:16px">
               <div class="ui tui" role="img" aria-label="Il terminale: git clone del repository, poi uv sync">
@@ -639,7 +639,7 @@
         <article class="card card--row span-4 m-nolift">
           <span class="step-num">2</span>
           <h3>Controlla il sistema</h3>
-          <p>doctor verifica pf, l'anchor, i log TCC e pktap, e dice cosa manca.</p>
+          <p>doctor verifica pf, l'anchor, i log TCC e pktap, e ti dice cosa manca.</p>
           <div class="panel panel--flush">
             <div class="stage"><div class="at-rise fit" style="--fit-max:440px;--ax:max(24px, 50% - 220px);--ay:32px;--ay-sm:16px" data-ui-loop>
               <div class="ui ui-panel ui-term" data-ui="terminal-run">
@@ -672,7 +672,7 @@
           <p>Con sudo vede i socket di tutti e può bloccare. Senza, resta in sola lettura.</p>
           <div class="panel panel--flush">
             <div class="stage stage--fade-b"><div class="at-rise fit to-edge" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:32px;--ay-sm:16px">
-              <div class="ui tui" role="img" aria-label="La dashboard appena aperta: nessun alert, safemaxxing osserva">
+              <div class="ui tui" role="img" aria-label="La dashboard appena aperta, ancora senza alert">
                 <div class="tui__bar"><span class="tui__dots"><i></i><i></i><i></i></span><span>sudo uv run safemaxxing tui</span></div>
                 <div class="tui__posture"><span class="tui__brand">safemaxxing</span><span class="tui__verdict is-ok">● Watching</span></div>
                 <div class="tui__pane is-focus"><span class="tui__title">Alerts</span>
@@ -719,10 +719,10 @@
         </div>
         <div class="faq span-6 start-7">
           <div class="faq__item"><h3>Perché il firewall chiede sudo?</h3><p>Per leggere i socket di tutti gli utenti, usare pfctl e mandare segnali alle app. Senza root la dashboard parte in sola lettura.</p></div>
-          <div class="faq__item"><h3>In cosa è diverso da un firewall come LuLu o Little Snitch?</h3><p>Loro chiedono se un'app può connettersi. safemaxxing guarda l'ordine: prima un sensore acceso, poi una connessione dalla stessa app.</p></div>
-          <div class="faq__item"><h3>Se safemaxxing si ferma, macOS resta offline?</h3><p>No. In Paranoia Mode un watchdog di root rimette le regole normali se safemaxxing smette di rispondere. Fuori restano solo i blocchi che hai scelto.</p></div>
-          <div class="faq__item"><h3>Da cosa non mi protegge il firewall?</h3><p>Da codice già root e da un kernel compromesso. pf filtra per indirizzo, non per processo: un'app estranea verso una destinazione concessa si ferma dopo i primi pacchetti.</p></div>
-          <div class="faq__item"><h3>La versione 0.2.1 è pronta per tutti i giorni?</h3><p>È una alpha, provata su macOS 27.0.1 con Apple Silicon. La Paranoia Mode non è ancora validata come root: provala su un Mac di test.</p></div>
+          <div class="faq__item"><h3>In cosa è diverso da un firewall come LuLu o Little Snitch?</h3><p>Quelli ti chiedono se un'app può connettersi. safemaxxing guarda la sequenza: prima si accende un sensore, poi parte una connessione dalla stessa app.</p></div>
+          <div class="faq__item"><h3>Se safemaxxing si ferma, macOS resta offline?</h3><p>No. In Paranoia Mode un watchdog di root rimette le regole normali se safemaxxing smette di rispondere. Fuori dalla Paranoia Mode restano attivi solo i blocchi che hai messo tu.</p></div>
+          <div class="faq__item"><h3>Da cosa non mi protegge il firewall?</h3><p>Da codice già root e da un kernel compromesso. pf filtra per indirizzo, non per processo: se un'altra app usa una destinazione già concessa, viene fermata dopo i primi pacchetti.</p></div>
+          <div class="faq__item"><h3>La versione 0.2.1 è pronta per l'uso quotidiano?</h3><p>È un'alpha, provata su macOS 27.0.1 con Apple Silicon. La Paranoia Mode non è ancora validata come root: provala su un Mac di test.</p></div>
         </div>
       </div>
     </div>
@@ -733,7 +733,7 @@
   <div class="wrap">
     <div class="closing__cta close--type">
       <div class="section-head">
-        <h2 id="close-h">Guarda cosa fanno le app dopo la fotocamera</h2>
+        <h2 id="close-h">Guarda cosa fa un'app dopo aver acceso la fotocamera</h2>
         <p>Gratis e open source, licenza MIT.</p>
       </div>
       <a class="btn btn--primary btn--xl btn--wide" href="#installa">Installa safemaxxing<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
